@@ -217,7 +217,8 @@ if (Test-Path $zipPath) {
 	Remove-Item $zipPath
 }
 
-$zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+[System.IO.Compression.ZipArchiveMode] | Out-Null
+$zip = [System.IO.Compression.ZipFile]::Open($zipPath, 1)
 
 try {
 	# Add review_report.txt
@@ -265,7 +266,7 @@ try {
 		Write-Host "PACK: WARNING - zip size ($zipSize bytes) exceeds 900KB"
 		# Recreate without code_snapshot.txt first
 		Remove-Item $zipPath
-		$zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+		$zip = [System.IO.Compression.ZipFile]::Open($zipPath, 1)
 		
 		[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build/review_report.txt", "review_report.txt") | Out-Null
 		[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build/last_change_stat.txt", "last_change_stat.txt") | Out-Null
