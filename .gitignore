@@ -1,0 +1,7 @@
+build/
+*.rbxl
+*.rbxlx
+*.zip
+share/
+Assets/_reference/
+node_modules/

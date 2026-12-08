@@ -1,0 +1,11 @@
+UI kit (Roblox 9-slice: ScaleType=Slice, SliceCenter as below, ResampleMode=Pixelated)
+ui_panels_3_24.png     3 panels 24x24 side by side: stone window, dark tooltip, gold dialog. SliceCenter = Rect(8,8,16,16)
+ui_buttons_4x3_24x16.png rows: gold, grey, red, green. columns: normal, hover, pressed. each 24x16. SliceCenter = Rect(6,6,18,10)
+ui_bar_frame_64x10.png + ui_bar_fill_hp_60x6.png / ui_bar_fill_mp_60x6.png   fill sits at offset (2,2); crop width for the percentage
+ui_bar_frame_xp_64x8.png + ui_bar_fill_xp_60x4.png   fill at (2,2)
+ui_bar_frame_boss_128x14.png + ui_bar_fill_boss_124x8.png   fill at (2,3)
+ui_slots_4_20.png      normal, hover, selected, locked (20x20)
+ui_rarity_frames_5_20.png  overlay borders: common, uncommon, rare, epic, legendary (20x20)
+ui_icons_24_16.png     see README_ui_icon_order.txt (6 per row, 16x16)
+ui_icons_element_6_12.png  fire, ice, storm, stone, nature, void (12x12)
+ui_markers_2_8x16.png  quest markers: ! (gold) and ? (silver)

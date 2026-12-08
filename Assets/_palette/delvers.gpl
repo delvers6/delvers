@@ -1,0 +1,38 @@
+GIMP Palette
+Name: Delvers
+Columns: 4
+#
+ 27  22  38 Outline
+ 47  93  52 Grass 1
+ 74 138  63 Grass 2
+123 176  78 Grass 3
+181 211 107 Grass 4
+ 74  50  38 Dirt 1
+122  82  54 Dirt 2
+168 122  76 Dirt 3
+211 169 106 Dirt 4
+ 61  65  80 Stone 1
+100 107 125 Stone 2
+147 154 170 Stone 3
+198 203 214 Stone 4
+ 31  74 110 Water 1
+ 47 120 160 Water 2
+ 90 179 204 Water 3
+168 227 234 Water 4
+138  79  58 Skin 1
+194 125  90 Skin 2
+232 170 126 Skin 3
+247 208 166 Skin 4
+ 94  26  36 Red 1
+156  42  47 Red 2
+214  72  63 Red 3
+240 138 106 Red 4
+138  90  26 Gold 1
+201 140  36 Gold 2
+240 192  74 Gold 3
+255 240 160 Gold 4
+ 42  18  64 Corrupt 1
+ 91  42 140 Corrupt 2
+154  77 224 Corrupt 3
+217 168 255 Corrupt 4
+244 251 255 Soul core
