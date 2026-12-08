@@ -122,7 +122,9 @@ function PlayerData.Get(player)
 
 	loading[player] = {}
 	local profile = loadProfile(player)
-	profiles[player] = profile
+	if player.Parent ~= nil then
+		profiles[player] = profile
+	end
 	local waiting = loading[player]
 	loading[player] = nil
 	for _, thread in ipairs(waiting) do
@@ -182,8 +184,20 @@ end
 -- Save all on shutdown
 local function onBindToClose()
 	local Players = game:GetService("Players")
-	for _, player in pairs(Players:GetPlayers()) do
-		PlayerData.Save(player)
+	local playerList = Players:GetPlayers()
+	local done = 0
+
+	for _, player in pairs(playerList) do
+		task.spawn(function()
+			PlayerData.Save(player)
+			done += 1
+		end)
+	end
+
+	-- Wait until done equals the number of players or 25 seconds have passed
+	local startTime = os.clock()
+	while done < #playerList and os.clock() - startTime < 25 do
+		task.wait(0.1)
 	end
 end
 

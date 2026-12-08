@@ -64,14 +64,15 @@ local function playRaceRoll(payload)
 	cover.ZIndex = 10
 	cover.Parent = gui
 
+	-- Common intro: fade from black and show goddess
+	UiKit.Tween(cover, 1, { BackgroundTransparency = 1 })
+	task.wait(1)
+
+	UiKit.Tween(goddess, 1, { ImageTransparency = 0 })
+	task.wait(0.5)
+
 	-- If gender is not set, show gender choice screen
 	if payload.gender == nil then
-		UiKit.Tween(cover, 1, { BackgroundTransparency = 1 })
-		task.wait(1)
-
-		UiKit.Tween(goddess, 1, { ImageTransparency = 0 })
-		task.wait(0.5)
-
 		textArea.Text = "What form will you wear in this new life?"
 		UiKit.Tween(textArea, 1, { TextTransparency = 0 })
 		task.wait(1)

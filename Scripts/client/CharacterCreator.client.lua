@@ -6,6 +6,7 @@ local player = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Races = require(Shared:WaitForChild("Races"))
+local AssetIds = require(Shared:WaitForChild("AssetIds"))
 local UiKit = require(Shared:WaitForChild("UiKit"))
 
 -- Get remotes (last one is StartCreator)
@@ -41,17 +42,8 @@ local function playCreator(payload)
 	gui.DisplayOrder = 100
 	gui.Parent = playerGui
 
-	-- Background
-	local background = Instance.new("Frame")
-	background.Name = "Void"
-	background.Size = UDim2.fromScale(1, 1)
-	background.BackgroundColor3 = Color3.fromHex("1B1626")
-	background.BorderSizePixel = 0
-	background.ZIndex = 1
-	background.Parent = gui
-
 	-- Void tiles
-	UiKit.MakeVoid(background)
+	UiKit.MakeVoid(gui, AssetIds.Story.Void)
 
 	-- Black cover for fade-in
 	local cover = Instance.new("Frame")

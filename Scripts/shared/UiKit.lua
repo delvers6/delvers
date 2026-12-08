@@ -68,10 +68,14 @@ end
 
 -- Create a pixel image
 function UiKit.PixelImage(parent, image, pixelSize, rectOffset, rectSize)
+	if type(image) ~= "string" then
+		warn("[UiKit] PixelImage needs an image id")
+	end
+
 	local S = UiKit.PixelScale()
 	local img = Instance.new("ImageLabel")
 	img.BackgroundTransparency = 1
-	img.Image = image
+	img.Image = image or ""
 	img.ResampleMode = Enum.ResamplerMode.Pixelated
 	img.AnchorPoint = Vector2.new(0.5, 0.5)
 	img.Size = UDim2.fromOffset(pixelSize.X * S, pixelSize.Y * S)
@@ -85,6 +89,10 @@ end
 
 -- Make a void background with tiles
 function UiKit.MakeVoid(parent, voidImageId)
+	if type(voidImageId) ~= "string" then
+		warn("[UiKit] MakeVoid needs a void image id")
+	end
+
 	local S = UiKit.PixelScale()
 
 	-- Background frame
@@ -97,30 +105,32 @@ function UiKit.MakeVoid(parent, voidImageId)
 	background.Parent = parent
 
 	-- Void tiles
-	local rng = Random.new(7)
-	local tilePx = 16 * S
-	local camera = workspace.CurrentCamera
-	if not camera then
-		camera = workspace:WaitForChild("Camera")
-	end
-	local viewport = camera.ViewportSize
+	if type(voidImageId) == "string" then
+		local rng = Random.new(7)
+		local tilePx = 16 * S
+		local camera = workspace.CurrentCamera
+		if not camera then
+			camera = workspace:WaitForChild("Camera")
+		end
+		local viewport = camera.ViewportSize
 
-	local cols = math.ceil(math.max(viewport.X, parent.AbsoluteSize.X) / tilePx) + 2
-	local rows = math.ceil(math.max(viewport.Y, parent.AbsoluteSize.Y) / tilePx) + 2
+		local cols = math.ceil(math.max(viewport.X, parent.AbsoluteSize.X) / tilePx) + 2
+		local rows = math.ceil(math.max(viewport.Y, parent.AbsoluteSize.Y) / tilePx) + 2
 
-	for row = 0, rows - 1 do
-		for col = 0, cols - 1 do
-			local variant = rng:NextInteger(0, 2)
-			local tile = Instance.new("ImageLabel")
-			tile.BackgroundTransparency = 1
-			tile.Image = voidImageId
-			tile.ResampleMode = Enum.ResamplerMode.Pixelated
-			tile.ImageRectSize = Vector2.new(16, 16)
-			tile.ImageRectOffset = Vector2.new(variant * 16, 0)
-			tile.Size = UDim2.fromOffset(tilePx, tilePx)
-			tile.Position = UDim2.fromOffset(col * tilePx, row * tilePx)
-			tile.ZIndex = 1
-			tile.Parent = background
+		for row = 0, rows - 1 do
+			for col = 0, cols - 1 do
+				local variant = rng:NextInteger(0, 2)
+				local tile = Instance.new("ImageLabel")
+				tile.BackgroundTransparency = 1
+				tile.Image = voidImageId
+				tile.ResampleMode = Enum.ResamplerMode.Pixelated
+				tile.ImageRectSize = Vector2.new(16, 16)
+				tile.ImageRectOffset = Vector2.new(variant * 16, 0)
+				tile.Size = UDim2.fromOffset(tilePx, tilePx)
+				tile.Position = UDim2.fromOffset(col * tilePx, row * tilePx)
+				tile.ZIndex = 1
+				tile.Parent = background
+			end
 		end
 	end
 

@@ -167,6 +167,12 @@ end
 -- On ChooseGender from client
 local function onChooseGender(player, gender)
 	local profile = PlayerData.Get(player)
+	if not profile or player.Parent == nil then
+		return
+	end
+	if profile._loadFailed then
+		return
+	end
 
 	-- Validation: stage must be "race", gender must be nil, choice must be valid
 	if profile.stage ~= "race" then
@@ -191,6 +197,9 @@ local function onChooseGender(player, gender)
 
 	-- Now save (single save operation)
 	PlayerData.Save(player)
+	if not profile or player.Parent == nil then
+		return
+	end
 
 	print("[Main] " .. player.Name .. " chose " .. gender .. ", rolled " .. Races.ById[profile.race].Name)
 

@@ -172,11 +172,29 @@ if ($details.commitHash -and $details.commitHash -ne "no changes") {
 else {
 	$statOutput = git status --short
 }
-[System.IO.File]::WriteAllText("build/last_change_stat.txt", $statOutput, (New-Object System.Text.UTF8Encoding($false)))
+$statLines = if ($statOutput -is [array]) { $statOutput } else { @($statOutput) }
+$statText = $statLines -join "`n"
+[System.IO.File]::WriteAllText("build/last_change_stat.txt", $statText, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "PATCH: PASS"
 
 # Step 9: REPORT
 Write-Host "Step 9: REPORT..."
+
+# Get list of changed files
+$changedFilesList = ""
+if ($details.commitHash -and $details.commitHash -ne "no changes") {
+	$changed = git diff --name-only HEAD~1 HEAD
+	if ($changed) {
+		$changedFilesList = "Changed Files:`n" + (($changed | ForEach-Object { "  $_" }) -join "`n")
+	}
+}
+else {
+	$changed = git status --short | ForEach-Object { $_.Substring(3) }
+	if ($changed) {
+		$changedFilesList = "Changed Files:`n" + (($changed | ForEach-Object { "  $_" }) -join "`n")
+	}
+}
+
 $reportText = @"
 Date: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")
 Message: $Message
@@ -191,7 +209,7 @@ Steps:
 - PATCH: $($results["PATCH"])
 - REPORT: $($results["REPORT"])
 - PACK: $($results["PACK"])
-- PUSH: $($results["PUSH"])
+- PUSH: $(if ($Push) { $results["PUSH"] } else { "SKIPPED" })
 
 Syntax Errors:
 $(if ($details.syntaxErrors.Count -gt 0) { $details.syntaxErrors -join "`n" } else { "(none)" })
@@ -200,6 +218,8 @@ BOM Files:
 $(if ($details.bomFiles.Count -gt 0) { $details.bomFiles -join "`n" } else { "(none)" })
 
 Commit Hash: $($details.commitHash)
+
+$changedFilesList
 
 Git Status:
 $(git status --short)
@@ -217,7 +237,6 @@ if (Test-Path $zipPath) {
 	Remove-Item $zipPath
 }
 
-[System.IO.Compression.ZipArchiveMode] | Out-Null
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, 1)
 
 try {
@@ -345,7 +364,7 @@ Write-Host "COMMIT`t`t$($results["COMMIT"])"
 Write-Host "PATCH`t`t$($results["PATCH"])"
 Write-Host "REPORT`t`t$($results["REPORT"])"
 Write-Host "PACK`t`t$($results["PACK"])"
-Write-Host "PUSH`t`t$($results["PUSH"])"
+Write-Host "PUSH`t`t$(if ($Push) { $results["PUSH"] } else { "SKIPPED" })"
 Write-Host ""
 Write-Host "Commit: $($details.commitHash)"
 
