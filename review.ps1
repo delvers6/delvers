@@ -42,8 +42,29 @@ else {
 	Write-Host "SYNTAX: PASS"
 }
 
-# Step 3: BOM check
-Write-Host "Step 3: BOM check..."
+# Step 3: TYPES check
+Write-Host "Step 3: TYPES check..."
+$typesOutput = .\check-types.ps1 2>&1
+if ($LASTEXITCODE -eq 0) {
+	$results["TYPES"] = "PASS"
+	Write-Host "TYPES: PASS"
+}
+else {
+	$results["TYPES"] = "WARN"
+	Write-Host "TYPES: WARN - found type issues"
+}
+
+# Read types report for details
+$typesReport = if (Test-Path "build/types_report.txt") { Get-Content "build/types_report.txt" -Raw } else { "" }
+$typeErrorCount = ($typesReport | Select-String -Pattern "TypeError" -AllMatches).Matches.Count
+$syntaxErrorCount = ($typesReport | Select-String -Pattern "SyntaxError" -AllMatches).Matches.Count
+$lintWarningCount = ($typesReport | Select-String -Pattern "LintError|Warning" -AllMatches).Matches.Count
+$details.typesErrorCount = $typeErrorCount
+$details.typesSyntaxErrorCount = $syntaxErrorCount
+$details.typesLintWarningCount = $lintWarningCount
+
+# Step 4: BOM check
+Write-Host "Step 4: BOM check..."
 $bomList = @()
 Get-ChildItem -Path Scripts -Filter "*.lua" -Recurse | ForEach-Object {
 	$bytes = [System.IO.File]::ReadAllBytes($_.FullName)
@@ -60,8 +81,8 @@ else {
 	Write-Host "BOM: FAIL - found BOM in files"
 }
 
-# Step 4: BUILD
-Write-Host "Step 4: BUILD..."
+# Step 5: BUILD
+Write-Host "Step 5: BUILD..."
 $buildOutput = rojo build -o build/Delvers.rbxlx 2>&1
 if ($LASTEXITCODE -ne 0) {
 	$results["BUILD"] = "FAIL"
@@ -71,8 +92,8 @@ else {
 	Write-Host "BUILD: PASS"
 }
 
-# Step 5: SNAPSHOT
-Write-Host "Step 5: SNAPSHOT..."
+# Step 6: SNAPSHOT
+Write-Host "Step 6: SNAPSHOT..."
 $snapshotOutput = .\make-snapshot.ps1 2>&1
 if ($LASTEXITCODE -ne 0) {
 	$results["SNAPSHOT"] = "FAIL"
@@ -82,7 +103,7 @@ else {
 	Write-Host "SNAPSHOT: PASS"
 }
 
-# Step 6: SAFETY
+# Step 7: SAFETY
 Write-Host "Step 6: SAFETY..."
 git add -A | Out-Null
 $stagedFiles = git diff --cached --name-only
@@ -201,6 +222,7 @@ Message: $Message
 
 Steps:
 - SYNTAX: $($results["SYNTAX"])
+- TYPES: $($results["TYPES"])
 - BOM: $($results["BOM"])
 - BUILD: $($results["BUILD"])
 - SNAPSHOT: $($results["SNAPSHOT"])
@@ -214,6 +236,11 @@ Steps:
 Syntax Errors:
 $(if ($details.syntaxErrors.Count -gt 0) { $details.syntaxErrors -join "`n" } else { "(none)" })
 
+Types Analysis:
+TypeError count: $($details.typesErrorCount)
+SyntaxError count: $($details.typesSyntaxErrorCount)
+LintError/Warning count: $($details.typesLintWarningCount)
+
 BOM Files:
 $(if ($details.bomFiles.Count -gt 0) { $details.bomFiles -join "`n" } else { "(none)" })
 
@@ -223,6 +250,9 @@ $changedFilesList
 
 Git Status:
 $(git status --short)
+
+--- Types Report ---
+$(if (Test-Path "build/types_report.txt") { Get-Content "build/types_report.txt" -Raw } else { "(no report)" })
 "@
 
 [System.IO.File]::WriteAllText("build/review_report.txt", $reportText, (New-Object System.Text.UTF8Encoding($false)))
@@ -245,6 +275,11 @@ try {
 	
 	# Add last_change_stat.txt
 	[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build/last_change_stat.txt", "last_change_stat.txt") | Out-Null
+	
+	# Add types_report.txt
+	if (Test-Path "build/types_report.txt") {
+		[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build/types_report.txt", "types_report.txt") | Out-Null
+	}
 	
 	# Add patch file
 	if (Test-Path "build/last_change.patch") {
@@ -289,6 +324,10 @@ try {
 		
 		[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build/review_report.txt", "review_report.txt") | Out-Null
 		[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build/last_change_stat.txt", "last_change_stat.txt") | Out-Null
+		
+		if (Test-Path "build/types_report.txt") {
+			[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build/types_report.txt", "types_report.txt") | Out-Null
+		}
 		
 		if (Test-Path "build/last_change.patch") {
 			[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build/last_change.patch", "last_change.patch") | Out-Null
@@ -356,6 +395,7 @@ Write-Host "`n=== SUMMARY ==="
 Write-Host "Step`t`tStatus"
 Write-Host "----`t`t------"
 Write-Host "SYNTAX`t`t$($results["SYNTAX"])"
+Write-Host "TYPES`t`t$($results["TYPES"])"
 Write-Host "BOM`t`t$($results["BOM"])"
 Write-Host "BUILD`t`t$($results["BUILD"])"
 Write-Host "SNAPSHOT`t$($results["SNAPSHOT"])"

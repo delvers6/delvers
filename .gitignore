@@ -5,3 +5,5 @@ build/
 share/
 Assets/_reference/
 node_modules/
+sourcemap.json
+build/roblox.d.luau
