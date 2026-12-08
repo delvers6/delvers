@@ -37,3 +37,5 @@ Then open Roblox Studio, go to the Rojo plugin, and click "Connect" to sync the 
 1. **Intro:** Client fires ClientReady; server fires StartIntro. When intro finishes, client fires IntroFinished; server transitions to race stage and fires StartRaceRoll.
 2. **Race:** Client fires StageReady("race"); server fires StartRaceRoll with gender/race data. Client chooses gender, server rolls race, fires ShowRace. Client accepts race, fires RaceAccepted; server transitions to creator.
 3. **Creator:** Client fires StageReady("creator"); server fires StartCreator. Screen shows race/gender confirmation (placeholder for future customization).
+
+Run `.\review.ps1 -Message "..."` after every task.
