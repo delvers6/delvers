@@ -10,7 +10,7 @@ local Races = require(Shared:WaitForChild("Races"))
 local UiKit = require(Shared:WaitForChild("UiKit"))
 
 -- Get remotes
-local startIntroEvent, introFinishedEvent, clientReadyEvent, startRaceRollEvent, chooseGenderEvent, showRaceEvent, raceAcceptedEvent, startCreatorEvent =
+local _startIntroEvent, _introFinishedEvent, _clientReadyEvent, startRaceRollEvent, chooseGenderEvent, showRaceEvent, raceAcceptedEvent, _startCreatorEvent =
 	Remotes.WaitForRemotes()
 local stageReadyEvent = Remotes.Get("StageReady")
 

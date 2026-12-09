@@ -1,3 +1,4 @@
+--!strict
 -- Race definitions: Id, Name, Realm, Theme, and Traits.
 local Races = {}
 

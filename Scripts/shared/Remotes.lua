@@ -1,10 +1,11 @@
+--!strict
 -- Remotes setup and waiter for the client.
 local Remotes = {}
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- Server creates the remotes folder and events if they don't exist
-function Remotes.Init()
+function Remotes.Init(): nil
 	local remotesFolder = ReplicatedStorage:FindFirstChild("Remotes")
 	if not remotesFolder then
 		remotesFolder = Instance.new("Folder")
@@ -65,26 +66,27 @@ function Remotes.Init()
 		stageReady.Name = "StageReady"
 		stageReady.Parent = remotesFolder
 	end
+	return nil
 end
 
 -- Client waits for remotes to exist and returns them
-function Remotes.WaitForRemotes()
+function Remotes.WaitForRemotes(): (RemoteEvent, RemoteEvent, RemoteEvent, RemoteEvent, RemoteEvent, RemoteEvent, RemoteEvent, RemoteEvent)
 	local remotesFolder = ReplicatedStorage:WaitForChild("Remotes")
-	local startIntro = remotesFolder:WaitForChild("StartIntro")
-	local introFinished = remotesFolder:WaitForChild("IntroFinished")
-	local clientReady = remotesFolder:WaitForChild("ClientReady")
-	local startRaceRoll = remotesFolder:WaitForChild("StartRaceRoll")
-	local chooseGender = remotesFolder:WaitForChild("ChooseGender")
-	local showRace = remotesFolder:WaitForChild("ShowRace")
-	local raceAccepted = remotesFolder:WaitForChild("RaceAccepted")
-	local startCreator = remotesFolder:WaitForChild("StartCreator")
+	local startIntro = remotesFolder:WaitForChild("StartIntro") :: RemoteEvent
+	local introFinished = remotesFolder:WaitForChild("IntroFinished") :: RemoteEvent
+	local clientReady = remotesFolder:WaitForChild("ClientReady") :: RemoteEvent
+	local startRaceRoll = remotesFolder:WaitForChild("StartRaceRoll") :: RemoteEvent
+	local chooseGender = remotesFolder:WaitForChild("ChooseGender") :: RemoteEvent
+	local showRace = remotesFolder:WaitForChild("ShowRace") :: RemoteEvent
+	local raceAccepted = remotesFolder:WaitForChild("RaceAccepted") :: RemoteEvent
+	local startCreator = remotesFolder:WaitForChild("StartCreator") :: RemoteEvent
 	return startIntro, introFinished, clientReady, startRaceRoll, chooseGender, showRace, raceAccepted, startCreator
 end
 
 -- Get one remote by name and wait for it
-function Remotes.Get(name)
+function Remotes.Get(name: string): RemoteEvent
 	local remotesFolder = ReplicatedStorage:WaitForChild("Remotes")
-	return remotesFolder:WaitForChild(name)
+	return remotesFolder:WaitForChild(name) :: RemoteEvent
 end
 
 return Remotes

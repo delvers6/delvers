@@ -6,7 +6,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 Players.CharacterAutoLoads = false
 
 -- Load modules
-local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Races = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Races"))

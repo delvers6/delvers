@@ -50,15 +50,15 @@ if ($LASTEXITCODE -eq 0) {
 	Write-Host "TYPES: PASS"
 }
 else {
-	$results["TYPES"] = "WARN"
-	Write-Host "TYPES: WARN - found type issues"
+	$results["TYPES"] = "FAIL"
+	Write-Host "TYPES: FAIL - found type errors"
 }
 
 # Read types report for details
 $typesReport = if (Test-Path "build/types_report.txt") { Get-Content "build/types_report.txt" -Raw } else { "" }
 $typeErrorCount = ($typesReport | Select-String -Pattern "TypeError" -AllMatches).Matches.Count
 $syntaxErrorCount = ($typesReport | Select-String -Pattern "SyntaxError" -AllMatches).Matches.Count
-$lintWarningCount = ($typesReport | Select-String -Pattern "LintError|Warning" -AllMatches).Matches.Count
+$lintWarningCount = ($typesReport | Select-String -Pattern "LocalUnused|ImportUnused|LintError|Warning" -AllMatches).Matches.Count
 $details.typesErrorCount = $typeErrorCount
 $details.typesSyntaxErrorCount = $syntaxErrorCount
 $details.typesLintWarningCount = $lintWarningCount
@@ -147,7 +147,7 @@ if (-not $safetyFail) {
 # Step 7: COMMIT
 Write-Host "Step 7: COMMIT..."
 $allPassExceptCommit = $true
-foreach ($step in @("SYNTAX", "BOM", "BUILD", "SNAPSHOT", "SAFETY")) {
+foreach ($step in @("SYNTAX", "TYPES", "BOM", "BUILD", "SNAPSHOT", "SAFETY")) {
 	if ($results[$step] -ne "PASS") {
 		$allPassExceptCommit = $false
 		break

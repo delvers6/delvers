@@ -42,14 +42,15 @@ if ($downloaded) {
 
 Write-Host "Step c: Run luau-lsp analyze..."
 $output = luau-lsp analyze --sourcemap=sourcemap.json --definitions=build/roblox.d.luau --base-luaurc=.luaurc Scripts 2>&1
-[System.IO.File]::WriteAllText("build\types_report.txt", $output, (New-Object System.Text.UTF8Encoding($false)))
+$outputLines = $output -split "`n"
+$outputText = $outputLines -join "`n"
+[System.IO.File]::WriteAllText("build\types_report.txt", $outputText, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "Step c: PASS`n"
 
 Write-Host "Step d: Analyze report..."
-$reportLines = $output -split "`n"
-$typeErrorCount = ($reportLines | Select-String -Pattern "TypeError" | Measure-Object).Count
-$syntaxErrorCount = ($reportLines | Select-String -Pattern "SyntaxError" | Measure-Object).Count
-$lintWarningCount = ($reportLines | Select-String -Pattern "LintError|Warning" | Measure-Object).Count
+$typeErrorCount = ($outputLines | Select-String -Pattern "TypeError" | Measure-Object).Count
+$syntaxErrorCount = ($outputLines | Select-String -Pattern "SyntaxError" | Measure-Object).Count
+$lintWarningCount = ($outputLines | Select-String -Pattern "LocalUnused|ImportUnused|LintError|Warning" | Measure-Object).Count
 
 Write-Host "TypeError count: $typeErrorCount"
 Write-Host "SyntaxError count: $syntaxErrorCount"
@@ -57,7 +58,7 @@ Write-Host "LintError/Warning count: $lintWarningCount"
 Write-Host ""
 Write-Host "First 60 lines of report:"
 Write-Host "========================"
-$reportLines | Select-Object -First 60 | ForEach-Object { Write-Host $_ }
+$outputLines | Select-Object -First 60 | ForEach-Object { Write-Host $_ }
 Write-Host "Step d: PASS`n"
 
 Write-Host "Step e: Determine exit code..."

@@ -1,13 +1,14 @@
+--!strict
 -- Shared UI utilities for pixel-based UI rendering
 local UiKit = {}
 
 local TweenService = game:GetService("TweenService")
 local StarterGui = game:GetService("StarterGui")
 
-local coreUiHideCount = 0
+local coreUiHideCount: number = 0
 
 -- Get pixel scale based on viewport height
-function UiKit.PixelScale()
+function UiKit.PixelScale(): number
 	local camera = workspace.CurrentCamera
 	if not camera then
 		camera = workspace:WaitForChild("Camera")
@@ -17,7 +18,7 @@ function UiKit.PixelScale()
 end
 
 -- Tween an object
-function UiKit.Tween(obj, seconds, props, style, direction)
+function UiKit.Tween(obj: Instance, seconds: number, props: { [string]: any }, style: Enum.EasingStyle?, direction: Enum.EasingDirection?): Tween
 	local info = TweenInfo.new(seconds, style or Enum.EasingStyle.Sine, direction or Enum.EasingDirection.InOut)
 	local t = TweenService:Create(obj, info, props)
 	t:Play()
@@ -25,7 +26,7 @@ function UiKit.Tween(obj, seconds, props, style, direction)
 end
 
 -- Hide core UI elements (Chat, PlayerList, Backpack)
-function UiKit.HideCoreUi()
+function UiKit.HideCoreUi(): nil
 	coreUiHideCount += 1
 	for _, coreType in ipairs({
 		Enum.CoreGuiType.Chat,
@@ -42,10 +43,11 @@ function UiKit.HideCoreUi()
 			task.wait(0.2)
 		end
 	end
+	return nil
 end
 
 -- Show core UI elements (only when hide count reaches 0)
-function UiKit.ShowCoreUi()
+function UiKit.ShowCoreUi(): nil
 	coreUiHideCount = math.max(0, coreUiHideCount - 1)
 	if coreUiHideCount == 0 then
 		for _, coreType in ipairs({
@@ -64,10 +66,11 @@ function UiKit.ShowCoreUi()
 			end
 		end
 	end
+	return nil
 end
 
 -- Create a pixel image
-function UiKit.PixelImage(parent, image, pixelSize, rectOffset, rectSize)
+function UiKit.PixelImage(parent: Instance, image: string, pixelSize: Vector2, rectOffset: Vector2?, rectSize: Vector2?): ImageLabel
 	if type(image) ~= "string" then
 		warn("[UiKit] PixelImage needs an image id")
 	end
@@ -88,7 +91,7 @@ function UiKit.PixelImage(parent, image, pixelSize, rectOffset, rectSize)
 end
 
 -- Make a void background with tiles
-function UiKit.MakeVoid(parent, voidImageId)
+function UiKit.MakeVoid(parent: Instance, voidImageId: string): Frame
 	if type(voidImageId) ~= "string" then
 		warn("[UiKit] MakeVoid needs a void image id")
 	end
@@ -114,8 +117,8 @@ function UiKit.MakeVoid(parent, voidImageId)
 		end
 		local viewport = camera.ViewportSize
 
-		local cols = math.ceil(math.max(viewport.X, parent.AbsoluteSize.X) / tilePx) + 2
-		local rows = math.ceil(math.max(viewport.Y, parent.AbsoluteSize.Y) / tilePx) + 2
+		local cols = math.ceil(math.max(viewport.X, (parent :: GuiObject).AbsoluteSize.X) / tilePx) + 2
+		local rows = math.ceil(math.max(viewport.Y, (parent :: GuiObject).AbsoluteSize.Y) / tilePx) + 2
 
 		for row = 0, rows - 1 do
 			for col = 0, cols - 1 do

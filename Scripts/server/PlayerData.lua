@@ -16,7 +16,6 @@ local DEFAULT_PROFILE = {
 local profiles = {} -- {player -> profile}
 local loading = {} -- {player -> list of waiting threads}
 local dsStore = nil
-local dsAvailable = false
 local dsNamePrinted = false
 
 -- Choose DataStore name based on environment
@@ -47,7 +46,6 @@ local function getDataStore()
 		end)
 		if ok and store then
 			dsStore = store
-			dsAvailable = true
 			return store
 		end
 		attempts += 1
@@ -58,7 +56,6 @@ local function getDataStore()
 	print(
 		"[PlayerData] DataStore access failed after 3 retries. Using in-memory profiles. Set Studio API access or ignore this in a live game."
 	)
-	dsAvailable = false
 	return nil
 end
 

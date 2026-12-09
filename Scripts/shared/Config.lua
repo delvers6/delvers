@@ -1,3 +1,4 @@
+--!strict
 -- Game settings, one place for all of them.
 return {
 	-- true + running in Studio = every join starts a fresh profile (testing only)
