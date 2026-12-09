@@ -35,6 +35,7 @@ local genderChosenPlayers = {} -- {player -> true} (to prevent re-choosing)
 local raceAcceptedPlayers = {} -- {player -> true}
 local raceReadyPlayers = {} -- {player -> true}
 local creatorReadyPlayers = {} -- {player -> true}
+local lastResync = {} -- {player -> os.clock() of last resend}
 
 -- Roll a race with equal odds for all races
 local function rollRace(profile)
@@ -107,19 +108,37 @@ local function onIntroFinished(player)
 	-- Mark intro as done
 	profile.introDone = true
 	profile.stage = "race"
-	PlayerData.Save(player)
-	if not profile or player.Parent == nil then
-		return
-	end
 
 	print("[Main] IntroFinished from " .. player.Name .. " - moving to race stage")
 
-	-- Fire race roll with current gender and race (both should be nil)
+	-- Fire race roll before saving
+	if player.Parent == nil then
+		return
+	end
 	startRaceRollEvent:FireClient(player, { gender = profile.gender, race = profile.race })
+
+	-- Save after firing
+	PlayerData.Save(player)
 end
 
 -- On StageReady from client
 local function onStageReady(player, name)
+	-- Handle race_resync first, before validation
+	if name == "race_resync" then
+		local profile = PlayerData.Get(player)
+		if not profile or player.Parent == nil then
+			return
+		end
+		if profile.stage == "race" and profile.race ~= nil then
+			if not lastResync[player] or os.clock() - lastResync[player] > 3 then
+				lastResync[player] = os.clock()
+				showRaceEvent:FireClient(player, profile.race)
+				print("[Main] ShowRace resent to " .. player.Name)
+			end
+		end
+		return
+	end
+
 	-- Accept only "race" or "creator"
 	if name ~= "race" and name ~= "creator" then
 		return
@@ -190,20 +209,20 @@ local function onChooseGender(player, gender)
 	end
 	genderChosenPlayers[player] = true
 
-	-- Set both gender and race IN MEMORY TOGETHER (no yield between them)
+	-- Set gender and roll race
 	profile.gender = gender
 	rollRace(profile)
 
-	-- Now save (single save operation)
-	PlayerData.Save(player)
-	if not profile or player.Parent == nil then
-		return
-	end
-
 	print("[Main] " .. player.Name .. " chose " .. gender .. ", rolled " .. Races.ById[profile.race].Name)
 
-	-- Show the rolled race
+	-- Fire ShowRace before saving
+	if player.Parent == nil then
+		return
+	end
 	showRaceEvent:FireClient(player, profile.race)
+
+	-- Save after firing
+	PlayerData.Save(player)
 end
 
 -- On RaceAccepted from client
@@ -229,10 +248,6 @@ local function onRaceAccepted(player)
 
 	-- Move to next stage
 	profile.stage = "creator"
-	PlayerData.Save(player)
-	if not profile or player.Parent == nil then
-		return
-	end
 
 	local race = Races.ById[profile.race]
 	print(
@@ -243,8 +258,14 @@ local function onRaceAccepted(player)
 			.. " - starting character creator"
 	)
 
-	-- Fire StartCreator to begin character creation
+	-- Fire StartCreator before saving
+	if player.Parent == nil then
+		return
+	end
 	startCreatorEvent:FireClient(player, { gender = profile.gender, race = profile.race })
+
+	-- Save after firing
+	PlayerData.Save(player)
 end
 
 -- On player leaving
@@ -256,6 +277,7 @@ local function onPlayerRemoving(player)
 	raceAcceptedPlayers[player] = nil
 	raceReadyPlayers[player] = nil
 	creatorReadyPlayers[player] = nil
+	lastResync[player] = nil
 end
 
 -- Setup listeners

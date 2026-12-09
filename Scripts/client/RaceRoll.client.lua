@@ -73,6 +73,15 @@ local function playRaceRoll(payload)
 
 	-- If gender is not set, show gender choice screen
 	if payload.gender == nil then
+		-- Setup race reception and timeout tracking
+		local raceId = nil
+		local clickedAt = nil
+		showRaceEvent.OnClientEvent:Connect(function(id)
+			raceId = id
+			print("[RaceRoll] ShowRace received: " .. tostring(id))
+		end)
+
+		textArea.Position = UDim2.fromScale(0.5, 0.55)
 		textArea.Text = "What form will you wear in this new life?"
 		UiKit.Tween(textArea, 1, { TextTransparency = 0 })
 		task.wait(1)
@@ -81,7 +90,7 @@ local function playRaceRoll(payload)
 		local buttonParent = Instance.new("Frame")
 		buttonParent.Name = "ButtonParent"
 		buttonParent.BackgroundTransparency = 1
-		buttonParent.Position = UDim2.fromScale(0.5, 0.65)
+		buttonParent.Position = UDim2.fromScale(0.5, 0.72)
 		buttonParent.Size = UDim2.fromScale(0.6, 0.1)
 		buttonParent.AnchorPoint = Vector2.new(0.5, 0.5)
 		buttonParent.ZIndex = 5
@@ -116,9 +125,13 @@ local function playRaceRoll(payload)
 				return
 			end
 			chosen = true
+			clickedAt = os.clock()
+			print("[RaceRoll] gender chosen: " .. gender)
 			maleBtn.Interactable = false
 			femaleBtn.Interactable = false
 			buttonParent:Destroy()
+			textArea.Position = UDim2.fromScale(0.5, 0.6)
+			textArea.Text = "The goddess is choosing your fate..."
 			chooseGenderEvent:FireServer(gender)
 		end
 
@@ -129,22 +142,26 @@ local function playRaceRoll(payload)
 			chooseGender("Female")
 		end)
 
-		-- Wait for ShowRace signal (10 second timeout)
-		local raceId = nil
-		showRaceEvent.OnClientEvent:Connect(function(id)
-			raceId = id
-		end)
-
-		local startWait = os.clock()
+		-- 1) Wait for the player to choose. NO timeout here.
 		repeat
 			task.wait(0.1)
-		until raceId or os.clock() - startWait > 10
+		until chosen
+
+		-- 2) Wait for ShowRace: 15 seconds counted from the click.
+		local resyncSent = false
+		repeat
+			task.wait(0.1)
+			local waited = os.clock() - (clickedAt or os.clock())
+			if not raceId and not resyncSent and waited > 6 then
+				resyncSent = true
+				print("[RaceRoll] no ShowRace after 6s, asking the server to resend")
+				stageReadyEvent:FireServer("race_resync")
+			end
+		until raceId or (os.clock() - (clickedAt or os.clock())) > 15
 
 		if not raceId then
+			print("[RaceRoll] timeout after click")
 			textArea.Text = "The goddess is silent. Please rejoin the game."
-			task.wait(3)
-			gui:Destroy()
-			UiKit.ShowCoreUi()
 			return
 		end
 
